@@ -1,7 +1,7 @@
 {
   "name": "appmospherics",
   "short_name": "appmospherics",
-  "description": "Learn your best environment. Measure the places you spend time and see which ones support you.",
+  "description": "Learn your best environment. Measure the places you spend time and learn which ones support you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

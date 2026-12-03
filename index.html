@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>appmospherics</title>
-<meta name="description" content="Learn your best environment. Measure the places you spend time and see which ones support you.">
+<meta name="description" content="Learn your best environment. Measure the places you spend time and learn which ones support you.">
 <meta name="theme-color" content="#F7F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1A25" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1146,7 +1146,7 @@ function onboard() {
         h('li', {}, h('strong', {}, 'No name, email or login. '), 'Your scans are linked to a random code, not to you.'),
         h('li', {}, h('strong', {}, 'No audio or images are saved. '), 'Room readings use the microphone and camera for a few seconds and keep only the sound and light levels.'),
         h('li', {}, h('strong', {}, 'We save the place you choose, not where your phone is. '), 'Your phone’s location is used only if you ask for nearby places. It goes to the map service to find them, and we never save it.'),
-        h('li', {}, h('strong', {}, 'Other people can’t see your timeline. '), 'We can see scans in our records, linked only to your random code. Anything shared or published combines many people’s scans.'),
+        h('li', {}, h('strong', {}, 'Other people can’t access your timeline. '), 'We have access to scans in our records, linked only to your random code. Anything shared or published combines many people’s scans.'),
         h('li', {}, h('strong', {}, 'You can delete your scans '), 'anytime in Settings.'))),
       h('p', { class: 'muted small' }, 'appmospherics is not a medical tool, and its readings are estimates. You must be 18 or older to use the app.'),
       h('button', { type: 'button', class: 'linkbtn', onclick: () => go('policy') }, 'Read the full privacy policy'),
@@ -1189,7 +1189,7 @@ routes.home = () => {
   const unfinished = savedDraft();
   mount('home', h('section', {},
     h('h1', { class: 'home-title' }, 'Learn your best environment.'),
-    h('p', { class: 'home-sub' }, 'Scan the places you spend time. Over time you’ll see which ones support you.'),
+    h('p', { class: 'home-sub' }, 'Scan the places you spend time. Over time you’ll learn which ones support you.'),
     h('button', { type: 'button', class: 'btn wide', style: 'margin-top:20px', onclick: () => beginScan() }, 'Start a scan'),
     h('div', { class: 'stack block-gap' },
       unfinished && h('div', { class: 'notice info' }, h('p', {}, `You have an unfinished scan${unfinished.place || unfinished.private_type ? ' at ' + placeName(unfinished) : ''}.`),
@@ -1641,7 +1641,7 @@ function patternsView() {
     h('div', { class: 'stack' }, h('h2', {}, 'Your places'), h('p', { class: 'muted' }, 'Where each place lands: how it measured, against how you felt there.'), fitMapPanel(points)),
     h('div', { class: 'stack block-gap' }, h('h2', {}, 'What moves you'), h('p', { class: 'muted' }, 'How closely each measure follows your comfort ratings.'), movesPanel(points)),
     h('div', { class: 'stack block-gap' }, h('h2', {}, 'How a place fits you'), h('p', { class: 'muted' }, 'A place’s typical readings, set against the range where you’ve felt comfortable.'), placeFitPanel(points)),
-    h('p', { class: 'muted small' }, 'Worked out on this phone from your own scans. Only you can see these insights.')
+    h('p', { class: 'muted small' }, 'Worked out on this phone from your own scans. Only you have access to these insights.')
   ];
 }
 
@@ -1698,7 +1698,7 @@ function calendarView(redraw) {
       h('h3', { style: 'margin:0;text-align:center;flex:1' }, title),
       h('button', { type: 'button', class: 'btn quiet compact', 'aria-label': 'Next ' + tl.mode, onclick: () => shift(1) }, '›')),
     state.scans.length ? body : h('div', { class: 'panel stack' }, h('p', {}, 'No scans yet. Your first scan will appear here.'), h('div', {}, h('button', { type: 'button', class: 'btn', onclick: () => beginScan() }, 'Start a scan'))),
-    h('p', { class: 'muted small' }, 'Each box shows your score and its level: lavender is Good, gray is Caution, charcoal is Poor. Scores use your What matters settings. Only you can see your history.')
+    h('p', { class: 'muted small' }, 'Each box shows your score and its level: lavender is Good, gray is Caution, charcoal is Poor. Scores use your What matters settings. Only you have access to your history.')
   ];
 }
 
@@ -1781,7 +1781,7 @@ routes.settings = () => {
       h('label', { class: 'muted small', for: 'scity' }, 'Used to find places when you search by name.'), city,
       h('button', { type: 'button', class: 'btn quiet', onclick: () => { state.city = city.value.trim(); store.set('city', state.city); toast('City saved'); } }, 'Save city')),
     h('div', { class: 'panel stack' }, h('h3', {}, 'Recovery code'),
-      h('p', { class: 'muted small' }, 'Your history lives on this phone, so clearing your browser data or switching phones can lose it; your scans still count toward shared place data. This optional code brings your history to a new phone. Keep it private: anyone with it can see your timeline.'),
+      h('p', { class: 'muted small' }, 'Your history lives on this phone, so clearing your browser data or switching phones can lose it; your scans still count toward shared place data. This optional code brings your history to a new phone. Keep it private: anyone with it can access your timeline.'),
       codeShown,
       state.userId && navigator.clipboard && h('button', { type: 'button', class: 'btn quiet', onclick: () => navigator.clipboard.writeText(state.userId).then(() => toast('Code copied'), () => toast('Copying didn’t work. Write the code down instead.')) }, 'Copy code'),
       h('div', {}, h('label', { class: 'field', for: 'rcode' }, 'Restore history with a code'), codeIn),
@@ -1870,8 +1870,8 @@ routes.policy = () => {
       'During a room reading, the app uses your microphone and camera for a few seconds to calculate a sound level and a light level. That processing happens on your device. No audio, photos or video are recorded, saved or sent anywhere. Only the resulting numbers are saved, and only if you save the scan.'),
     sec('Stored on your device',
       'Your timeline, your code, your city, your What matters settings and any unfinished scan are kept in your browser’s storage on your device. Clearing your browser data removes them from the device.'),
-    sec('Who can see what',
-      'Other people using appmospherics can’t see your timeline, unless you give them your code. We, as the operator, can see scans in our records, linked only to your random code, and use them as described below. Other people using the app may see combined information about public places: the place’s name and type, the number of scans, average scores, readings and colors, and the day of the week and hour of scans. They never see dates, your code or anything about private places.'),
+    sec('Who has access to what',
+      'Other people using appmospherics can’t access your timeline, unless you give them your code. We, as the operator, have access to scans in our records, linked only to your random code, and use them as described below. Other people using the app may see combined information about public places: the place’s name and type, the number of scans, average scores, readings and colors, and the day of the week and hour of scans. They never see dates, your code or anything about private places.'),
     sec('How we use and share the data',
       'We use scans to show scores, to improve how scores are calculated, and for research on how built environments affect comfort and wellbeing. We may share or license combined, place-level information (readings and scores about places, not information about you) with other organizations, such as directories, travel and accessibility services, or research partners. We may publish research findings using combined data. We never share individual timelines, we don’t sell personal information, and we don’t use the data for advertising.'),
     sec('Service providers',

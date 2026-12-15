@@ -225,6 +225,9 @@ button.scorechip { cursor: pointer; }
 .wrow { padding: 14px 0; border-top: 1px solid var(--line); }
 .wrow:first-child { border-top: 0; padding-top: 0; }
 .wrow .name { font-weight: 700; margin-bottom: 8px; }
+.bandlist { margin: 6px 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.sources summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 14px; padding: 6px 0; }
+.sources[open] summary { margin-bottom: 4px; }
 .code { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: 0.06em; overflow-wrap: anywhere; }
 .attrib { font-size: 12px; color: var(--muted); text-align: center; margin: 28px auto 0; }
 .attrib a { color: inherit; }
@@ -313,7 +316,7 @@ button.scorechip { cursor: pointer; }
    ===================================================================== */
 // === CONFIG START
 const CONFIG = {
-  APP_VERSION: '2.0.0-alpha.22',
+  APP_VERSION: '2.0.0-alpha.23',
 
   // Paste your Google Apps Script web app URL here (see the setup guide).
   // Leave empty to run in demo mode: scans are saved on this phone only.
@@ -322,25 +325,20 @@ const CONFIG = {
   // Your email, sent with OpenStreetMap searches as their usage policy asks.
   CONTACT_EMAIL: 'appmospherics@gmail.com',
 
-  // Sound: WELL Building Standard v2, Feature S02 Maximum Noise Levels, by kind of place.
-  // Good = at or below WELL's average-level (Leq) limit; Caution = up to WELL's maximum-level (Lmax) limit;
-  // Poor = above that. NIOSH 85 dBA is the automatic red everywhere.
+  // Sound: "can you talk at a normal voice here?" One scale for occupied places, anchored in
+  // ISO 9921:2003 (speech communication; vocal-effort levels) through the ambient-noise levels in
+  // Rindel (2010), Applied Acoustics 71, Table 5: good conversation up to 59 dBA, satisfactory to 65,
+  // only sufficient to 71. Poor slides from 65 down to 0 points at NIOSH 85 dBA (automatic red).
   SOUND: {
     CAL_OFFSET_DB: 99,       // Calibrated Nov 2026 (Android): quiet 99.2, loud 99.9, 4th site 100.8; washer 93.8 excluded as low-frequency rumble
     SAMPLE_SECONDS: 5,
     WARMUP_MS: 400,          // ignore the microphone's first moments
     CATEGORIES: {
-      1: { label: 'learning and speaking spaces', GOOD_MAX: 35, CAUTION_MAX: 45 },
-      2: { label: 'enclosed spaces for concentration and rest', GOOD_MAX: 40, CAUTION_MAX: 50 },
-      3: { label: 'open, dining and public spaces', GOOD_MAX: 45, CAUTION_MAX: 55 }
+      1: { label: 'conversation', GOOD_MAX: 59, CAUTION_MAX: 65 }
     },
-    // Kind of place -> WELL category. Anything not listed uses category 3.
-    PLACE_CATEGORY: {
-      'School': 1,
-      'Home': 2, 'Someone else’s home': 2, 'Other private place': 2, 'Library': 2, 'Office or workplace': 2,
-      'Healthcare': 2, 'Place of worship': 2
-    },
-    DEFAULT_CATEGORY: 3,
+    // One scale for every kind of place (kept as a table so place-specific scales can return later).
+    PLACE_CATEGORY: {},
+    DEFAULT_CATEGORY: 1,
     HAZARD_MIN: 85           // NIOSH: automatic red at 85 dBA and above, in every kind of place
   },
 
@@ -1291,7 +1289,7 @@ routes['scan-reading'] = () => {
     const cell = (k, v, note) => h('div', { class: 'cell' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), h('div', { class: 'note' }, note));
     fill(out,
       h('div', { class: 'readout' },
-        cell('Sound', isNum(d.sound_dba) ? `${Math.round(d.sound_dba)} dBA` : 'No reading', isNum(d.sound_dba) ? `${soundTier(d.sound_dba, soundCategory(d))} for this kind of place, estimated` : (res && res.soundError ? sensorMessage(res.soundError, 'Microphone') : '')),
+        cell('Sound', isNum(d.sound_dba) ? `${Math.round(d.sound_dba)} dBA` : 'No reading', isNum(d.sound_dba) ? `${soundTier(d.sound_dba, soundCategory(d))} for conversation, estimated` : (res && res.soundError ? sensorMessage(res.soundError, 'Microphone') : '')),
         cell('Light', d.light_tier || 'No reading', d.light_tier ? 'Estimated by the camera' : (res && res.lightError ? sensorMessage(res.lightError, 'Camera') : ''))),
       res && res.clipped && h('p', { class: 'notice small' }, 'The sound was loud enough to overload this phone’s microphone, so the real level may be higher than shown.'),
       res && (res.soundError || res.lightError) && h('p', { class: 'muted small' }, 'To include a missing reading, allow the microphone and camera for this site in your browser settings, then read again. You can also continue without it.'),
@@ -1299,7 +1297,7 @@ routes['scan-reading'] = () => {
   }
   async function run() {
     startBtn.disabled = true; skip.classList.add('hidden'); nextBtn.classList.add('hidden'); fill(out);
-    status.textContent = 'Reading the room. Hold still and stay quiet…';
+    status.textContent = 'Measuring. Hold still and stay quiet…';
     preview.classList.remove('hidden');
     r.setBig('Listening'); r.setProgress(0);
     const reading = startReading(preview, ({ progress, liveDb }) => {
@@ -1797,7 +1795,8 @@ routes.settings = () => {
 /* ---------------- About the measures ---------------- */
 routes.measures = () => {
   const L = CONFIG.LIGHT.TIERS, S = CONFIG.SOUND, C = CONFIG.CO2, T = CONFIG.STOPLIGHT;
-  const item = (title, what, source) => h('div', { class: 'wrow' }, h('div', { class: 'name' }, title), h('p', {}, what), source && h('p', { class: 'muted small' }, source));
+  const sources = text => h('details', { class: 'sources' }, h('summary', {}, 'Sources'), h('p', { class: 'muted small' }, text.replace(/^Sources?: /, '')));
+  const item = (title, what, source) => h('div', { class: 'wrow' }, h('div', { class: 'name' }, title), h('p', {}, what), source && sources(source));
   const back = () => { if (history.length > 1) history.back(); else go('settings', {}, true); };
   mount('settings', h('section', { class: 'stack' },
     h('h1', {}, 'How the measures work'),
@@ -1806,15 +1805,14 @@ routes.measures = () => {
       item('Overall comfort',
         'A 0–100 rating from uncomfortable to comfortable, asked first. It is not part of the score. It is what the app will learn from over time.'),
       h('div', { class: 'wrow' }, h('div', { class: 'name' }, 'Sound'),
-        h('p', {}, 'Estimated by your phone’s microphone, A-weighted. Because a library and a café call for different sound levels, the limits depend on the kind of place you choose:'),
-        h('table', { class: 'breakdown' }, h('tbody', {},
-          h('tr', {}, h('td', {}, h('strong', {}, 'Kind of place')), h('td', {}, h('strong', {}, 'Good / Caution / Poor'))),
-          [1, 2, 3].map(n => { const c = S.CATEGORIES[n];
-            const kinds = { 1: 'School', 2: 'Home, library, office, healthcare, place of worship', 3: 'Café, restaurant, bar, shop, gym, transit, park and others' }[n];
-            return h('tr', {}, h('td', {}, kinds), h('td', {}, `≤${c.GOOD_MAX} / ${c.GOOD_MAX + 1}–${c.CAUTION_MAX} / ${c.CAUTION_MAX + 1}+ dBA`)); }))),
-        h('p', {}, `Anywhere, ${S.HAZARD_MIN} dBA or above is a hearing hazard, so the scan is automatically scored Poor.`),
-        h('p', {}, 'Phone microphones differ, so readings are approximate. The raw reading is saved with each scan, so estimates can be corrected later as calibration improves.'),
-        h('p', { class: 'muted small' }, 'Sources: WELL Building Standard v2, Feature S02 Maximum Noise Levels. Good is at or below WELL’s average-level limit for that kind of space, and Caution runs up to WELL’s maximum-level limit. WELL doesn’t name every kind of place, so some assignments are appmospherics’ judgment: homes use WELL’s limits for enclosed spaces (WELL itself sets 35 dBA only for bedrooms at night), and outdoor places use the open-space limits. WELL’s limits are written for background noise, such as ventilation in an empty room, while the app measures everything you hear, including people. The 85 dBA limit is from NIOSH, Criteria for a Recommended Standard: Occupational Noise Exposure (1998).')),
+        h('p', {}, 'Estimated by your phone’s microphone, A-weighted, over five seconds. The question behind the score: can you talk here in a normal voice?'),
+        h('ul', { class: 'bandlist' },
+          h('li', {}, h('strong', {}, 'Good: '), `${S.CATEGORIES[1].GOOD_MAX} dBA or less. A normal voice works for conversation.`),
+          h('li', {}, h('strong', {}, 'Caution: '), `${S.CATEGORIES[1].GOOD_MAX + 1}–${S.CATEGORIES[1].CAUTION_MAX} dBA. People start raising their voices.`),
+          h('li', {}, h('strong', {}, 'Poor: '), `Over ${S.CATEGORIES[1].CAUTION_MAX} dBA. Conversation takes effort, especially for people with hearing loss.`)),
+        h('p', {}, `Anywhere, ${S.HAZARD_MIN} dBA or above is a possible hearing hazard, so the scan is automatically scored Poor.`),
+        h('p', {}, 'A scan is a five-second snapshot, and phone microphones differ, so readings are approximate. The raw reading is saved with each scan, so estimates can be corrected later as calibration improves.'),
+        sources('ISO 9921:2003, Ergonomics — Assessment of speech communication (confirmed 2022), which sets the speech levels for each vocal effort and calls for good intelligibility at a normal voice for ordinary conversation. Rindel (2010), Verbal communication and noise in eating establishments, Applied Acoustics 71, 1156–1161, Table 5, which gives the background levels for good (to 59 dBA), satisfactory (to 65 dBA) and merely sufficient (to 71 dBA) conversation, based on Lazarus (1986), Applied Acoustics 19, 439–464. The 85 dBA hazard line is from NIOSH, Criteria for a Recommended Standard: Occupational Noise Exposure (1998).')),
       item('Light',
         `Estimated by your phone’s camera and shown as a range, not an exact number: Dark under ${L[0].below} lux, Dim ${L[0].below}–${L[1].below}, Moderate ${L[1].below}–${L[2].below}, Bright ${L[2].below}–${L[3].below.toLocaleString('en-US')}, Daylight over ${L[3].below.toLocaleString('en-US')} lux. Dark is recorded but not scored, because darkness is right for sleep. Phone cameras differ, so the estimate is approximate; the raw brightness is saved with each scan so it can be corrected later.`,
         'Sources: EN 12464-1, Lighting of work places (300 lux for reading tasks), one of the reference guidelines named in WELL Building Standard v2, Feature L02 Visual Lighting Design. Brown et al. (2022), Recommendations for daytime, evening, and nighttime indoor light exposure, PLOS Biology 20(3), e3001571, which informs the Daylight and Dark ranges, along with WELL v2 Feature L03 Circadian Lighting Design, which calls for bright, daylight-like light at eye level for at least four hours of the day. Both use a measure of light’s effect on the body’s clock, so the app’s ordinary brightness ranges are a simpler stand-in.'),

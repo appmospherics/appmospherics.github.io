@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>appmospherics</title>
+<title>appmospherics™</title>
 <meta name="description" content="Learn your best environment. Measure the places you spend time and learn which ones support you.">
 <meta name="theme-color" content="#F7F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1A25" media="(prefers-color-scheme: dark)">
@@ -76,6 +76,7 @@ h1:focus { outline: none; }
 .brand svg { width: 34px; height: 34px; flex: none; border-radius: 8px; }
 .wordmark { font-family: var(--display); font-weight: 500; font-stretch: 85%; font-size: 26px; line-height: 1; letter-spacing: -0.015em; margin: 0; color: var(--wm-light); }
 .wordmark span { color: var(--ink); font-weight: 800; }
+.wordmark .tm { font-family: var(--body, inherit); font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 2px; vertical-align: super; letter-spacing: 0; }
 .tagline { display: block; font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; color: var(--muted); margin-top: 3px; }
 .mode-note { font-size: 13px; color: var(--muted); }
 
@@ -290,7 +291,7 @@ button.scorechip { cursor: pointer; }
 <g clip-path="url(#amc)"><rect width="100" height="58" fill="url(#ams)"/><rect y="58" width="100" height="42" fill="url(#amg)"/>
 <rect x="-10" y="53" width="120" height="8" fill="#F6E3BC" opacity="0.55" filter="url(#amb2)"/>
 <rect x="0" y="56.8" width="100" height="2.2" fill="#F6E3BC" filter="url(#amb)"/></g>
-<path transform="translate(52 58) scale(1.15)" d="M0 0 C-4 -9 -10 -18 -10 -28 a10 10 0 0 1 20 0 c0 10 -6 19 -10 28z M0 -24 a4 4 0 1 0 0 -8 a4 4 0 1 0 0 8z" fill="#2B2433" fill-rule="evenodd"/></svg><div><p class="wordmark">app<span>mospherics</span></p></div></div>
+<path transform="translate(52 58) scale(1.15)" d="M0 0 C-4 -9 -10 -18 -10 -28 a10 10 0 0 1 20 0 c0 10 -6 19 -10 28z M0 -24 a4 4 0 1 0 0 -8 a4 4 0 1 0 0 8z" fill="#2B2433" fill-rule="evenodd"/></svg><div><p class="wordmark">app<span>mospherics</span><sup class="tm" aria-label="trademark">™</sup></p></div></div>
     <span class="mode-note" id="modeNote"></span>
   </header>
   <main id="view"></main>
@@ -316,7 +317,7 @@ button.scorechip { cursor: pointer; }
    ===================================================================== */
 // === CONFIG START
 const CONFIG = {
-  APP_VERSION: '2.0.0-alpha.23',
+  APP_VERSION: '2.0.0-alpha.24',
 
   // Paste your Google Apps Script web app URL here (see the setup guide).
   // Leave empty to run in demo mode: scans are saved on this phone only.
@@ -1789,7 +1790,7 @@ routes.settings = () => {
       h('div', {}, h('button', { type: 'button', class: 'linkbtn', onclick: () => go('measures') }, 'How the measures and scores work')),
       h('div', {}, h('button', { type: 'button', class: 'btn danger', onclick: removeAll }, 'Delete all my data'))),
     h('p', { class: 'muted small' }, `Version ${CONFIG.APP_VERSION}${api.enabled() ? '' : ', demo mode'}`),
-    h('p', { class: 'muted small' }, '© 2026 Meredith Banasiak LLC')));
+    h('p', { class: 'muted small' }, '© 2026 Meredith Banasiak LLC. appmospherics™ is a trademark of Meredith Banasiak LLC.')));
 };
 
 /* ---------------- About the measures ---------------- */
